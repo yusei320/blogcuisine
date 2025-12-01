@@ -1,0 +1,45 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - FoodZen{% endblock %}
+
+{% block content %}
+<h1 style="text-align:center; margin:2rem 0;">Derniers articles sur la Nutrition</h1>
+
+<div class="container">
+    {% for article in articles %}
+    <div class="card">
+
+        <!-- Image cliquable -->
+        <a href="{% url 'detail_article' article.slug %}">
+            {% if article.image %}
+                <img src="{{ article.image.url }}" alt="{{ article.titre }}">
+            {% else %}
+                <img src="{% static 'blog/default.jpg' %}" alt="Image FoodZen">
+            {% endif %}
+        </a>
+
+        <!-- Contenu -->
+        <div class="card__body">
+            {% if article.categorie %}
+                <span class="tag tag-blue">{{ article.categorie.nom }}</span>
+            {% endif %}
+            <h4>{{ article.titre }}</h4>
+            <p>{{ article.contenu|truncatechars:150 }}</p>
+        </div>
+
+        <!-- Footer avec date -->
+        <div class="card__footer">
+            <div class="user">
+                <div class="user__info">
+                    <small>Publié le {{ article.date_publication|date:"d/m/Y" }}</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    {% empty %}
+    <p>Aucun article disponible pour le moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

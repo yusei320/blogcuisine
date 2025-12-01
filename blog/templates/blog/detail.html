@@ -1,0 +1,133 @@
+
+{% load static %}
+<link rel="stylesheet" href="{% static 'blog/style.css' %}">
+
+
+{% block content %}
+<header>
+    <div class="navbar">
+        <div class="logo"><a href="#">FoodZen</a></div>
+        <ul class="links">
+            <li><a href="">Recettes</a></li>
+            <li><a href="">Nutrition</a></li>
+            <li><a href="">À propos</a></li>
+            <li><a href="">Contact</a></li>
+        </ul>
+        <div class="buttons">
+            <a href="" class="action-button pro">espace admin</a>
+            <a href="" class="action-button">espace redacteur</a>
+        </div>
+    </div>
+</header>
+
+<div class="header">
+    <a href="{% url 'liste_articles' %}" class="back-link">← Retour aux articles</a>
+    <div class="article-meta">📚 
+        {% if article.categorie %}{{ article.categorie.nom }} • {% endif %}
+        {% if article.date_publication %}{{ article.date_publication|date:"d F Y" }}{% endif %}
+    </div>
+    <h1 class="article-title">{{ article.titre }}</h1>
+    {% if article.contenu|length > 100 %}
+        <p class="article-subtitle">{{ article.contenu|truncatechars:120 }}</p>
+    {% endif %}
+</div>
+
+<div class="article-container">
+    <div class="featured-image">
+        {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.titre }}" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+        {% else %}
+            <img src="{% static 'blog/default.jpg' %}" alt="Image par défaut" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+        {% endif %}
+    </div>
+
+    <div class="article-content">
+        {{ article.contenu|linebreaks }}
+    </div>
+
+    {% if article.categorie %}
+    <div class="tags">
+        <span class="tag">{{ article.categorie.nom }}</span>
+    </div>
+    {% endif %}
+
+    <div class="share-section">
+        <h3>Vous avez aimé cet article ? Partagez-le !</h3>
+        <div class="share-buttons">
+            <button class="share-btn btn-twitter">🐦 Twitter</button>
+            <button class="share-btn btn-facebook">📘 Facebook</button>
+            <button class="share-btn btn-linkedin">💼 LinkedIn</button>
+        </div>
+    </div>
+
+
+    <!-- Section Commentaires -->
+    <div class="comments-section">
+        <h3 class="comments-title">💬 Commentaires ({{ commentaires.count }})</h3>
+
+        <div class="comment-form">
+            <h4>Laisser un commentaire</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="text" name="auteur" placeholder="Votre nom" class="comment-input" required>
+                <textarea name="texte" placeholder="Votre commentaire..." class="comment-textarea" required></textarea>
+                <button type="submit" class="submit-comment-btn">Publier</button>
+            </form>
+        </div>
+
+        <div id="commentsList" class="comments-list">
+            {% for comment in commentaires %}
+                <div class="comment">
+                    <div class="comment-avatar">👤</div>
+                    <div class="comment-content">
+                        <div class="comment-header">
+                            <strong>{{ comment.auteur }}</strong>
+                            <span class="comment-date">{{ comment.date|timesince }} ago</span>
+                        </div>
+                        <p>{{ comment.texte }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <p>Aucun commentaire pour l'instant. Soyez le premier !</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.share-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        alert('Fonctionnalité de partage ! (À connecter avec les vraies APIs de partage)');
+    });
+});
+
+// JS pour formulaire commentaire dynamique
+function toggleReply(button) {
+    const commentContent = button.parentElement;
+    const existingReplyForm = commentContent.querySelector('.reply-form');
+    if (existingReplyForm) {
+        existingReplyForm.remove();
+        return;
+    }
+
+    const replyForm = document.createElement('div');
+    replyForm.className = 'reply-form';
+    replyForm.innerHTML = `
+        <input type="text" placeholder="Votre nom" class="comment-input" id="replyName">
+        <textarea placeholder="Votre réponse..." class="comment-textarea" id="replyText" style="min-height: 80px;"></textarea>
+        <button onclick="submitReply(this)" class="submit-comment-btn" style="margin-right: 10px;">Répondre</button>
+        <button onclick="this.closest('.reply-form').remove()" class="reply-btn">Annuler</button>
+    `;
+    commentContent.appendChild(replyForm);
+}
+
+function submitReply(button) {
+    alert('Soumettre la réponse via AJAX ou formulaire Django');
+}
+</script>
+{% endblock %}
+
+
+
+
+
